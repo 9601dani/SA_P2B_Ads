@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface adsDBRepository extends JpaRepository<AdsDBEntity, Integer> {
+public interface adsDBRepository extends JpaRepository<AdsDBEntity, UUID> {
 
 
 }

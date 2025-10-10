@@ -8,6 +8,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 import static lombok.AccessLevel.PRIVATE;
 
@@ -22,8 +23,9 @@ import static lombok.AccessLevel.PRIVATE;
 @AllArgsConstructor(access = PRIVATE)
 public class ChargePeriodAdDBEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @GeneratedValue
+    @Column(columnDefinition = "UUID DEFAULT uuid_generate_v4()")
+    private UUID id;
 
     @NonNull
     @Enumerated(EnumType.STRING)
@@ -37,4 +39,10 @@ public class ChargePeriodAdDBEntity {
     @NonNull
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal cost;
+
+    @CreationTimestamp
+    private Instant createdAt;
+
+    @UpdateTimestamp
+    private Instant updatedAt;
 }

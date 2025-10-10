@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import static lombok.AccessLevel.PRIVATE;
 
@@ -23,13 +24,14 @@ import static lombok.AccessLevel.PRIVATE;
 public class AdsDBEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @GeneratedValue
+    @Column(columnDefinition = "UUID DEFAULT uuid_generate_v4()")
+    private UUID id;
 
     @NonNull
     @Column(name = "advertiser_id", nullable = false)
-    private Integer advertiserId;
-
+    private UUID advertiserId;
+    
     @NonNull
     @Enumerated(EnumType.STRING)
     @Column(name = "ad_type", nullable = false)
@@ -54,6 +56,8 @@ public class AdsDBEntity {
     private Instant endDate;
 
     @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
     private Instant createdAt;
+
+    @UpdateTimestamp
+    private Instant updatedAt;
 }
