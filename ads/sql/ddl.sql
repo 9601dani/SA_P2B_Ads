@@ -8,6 +8,13 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
    'VIDEO'
  );
 
+CREATE TYPE ad.ad_status_enum AS ENUM (
+   'PENDING_PAYMENT',
+   'ACTIVE',
+   'REJECTED',
+   'EXPIRED'
+ );
+
  CREATE TABLE ad.charge_period_ad (
    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
    ad_type ad.ad_type_enum NOT NULL,
@@ -21,6 +28,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
    advertiser_id UUID NOT NULL,
    ad_type ad.ad_type_enum NOT NULL,
+   ad_status ad.ad_status_enum NOT NULL,
    content TEXT NOT NULL,
    image_url VARCHAR(255),
    video_url VARCHAR(255),

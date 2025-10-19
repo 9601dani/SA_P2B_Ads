@@ -6,6 +6,35 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AdsPersistenceMapper {
-    public AdsDbEntity toDbEntity(AdsDomainEntity adsDomainEntity) {return null;}
-    public AdsDomainEntity toDomainEntity(AdsDbEntity adsDbEntity) {return null;}
+    public AdsDbEntity toDbEntity(AdsDomainEntity adsDomainEntity) {
+        if(adsDomainEntity == null) { return null; }
+
+        AdsDbEntity adsDbEntity = new AdsDbEntity();
+        adsDbEntity.setId(adsDomainEntity.getId());
+        adsDbEntity.setAdvertiserId(adsDomainEntity.getAdvertiserId());
+        adsDbEntity.setAdType(adsDomainEntity.getAdType());
+        adsDbEntity.setContent(adsDomainEntity.getContent());
+        adsDbEntity.setImageUrl(adsDomainEntity.getImageUrl());
+        adsDbEntity.setVideoUrl(adsDomainEntity.getVideoUrl());
+        adsDbEntity.setStartDate(adsDomainEntity.getStartDate());
+        adsDbEntity.setEndDate(adsDomainEntity.getEndDate());
+
+        return adsDbEntity;
+    }
+
+    public AdsDomainEntity toDomainEntity(AdsDbEntity adsDbEntity) {
+        if(adsDbEntity == null) { return null; }
+
+        return new AdsDomainEntity(
+                adsDbEntity.getId(),
+                adsDbEntity.getAdvertiserId(),
+                adsDbEntity.getAdType(),
+                adsDbEntity.getContent(),
+                adsDbEntity.getImageUrl(),
+                adsDbEntity.getVideoUrl(),
+                adsDbEntity.getStartDate(),
+                adsDbEntity.getEndDate()
+        );
+
+    }
 }

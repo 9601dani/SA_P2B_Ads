@@ -1,5 +1,6 @@
 package com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.entity;
 
+import com.codenbugs.ads.advert.domain.enums.AdsStatus;
 import com.codenbugs.ads.advert.domain.enums.AdsTargetType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -36,6 +37,11 @@ public class AdsDbEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "ad_type", nullable = false)
     private AdsTargetType adType;
+
+    @NonNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ad_status", nullable = false)
+    private AdsStatus adStatus;
 
     @NonNull
     @Column(nullable = false, columnDefinition = "TEXT")

@@ -1,7 +1,53 @@
 package com.codenbugs.ads.advert.infraestructure.outputadapters.persistence;
 
+import com.codenbugs.ads.advert.application.outputports.persistence.FindingAdByAdvertiserOutputPort;
+import com.codenbugs.ads.advert.application.outputports.persistence.FindingAdByIdOutputPort;
+import com.codenbugs.ads.advert.application.outputports.persistence.StoringAdOutputPort;
+import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
+import com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.entity.AdsDbEntity;
+import com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.entity.mapper.AdsPersistenceMapper;
+import com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.repository.AdsDbRepository;
 import com.codenbugs.ads.common.infrastructure.annotation.PersistenceAdapter;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
 
 @PersistenceAdapter
-public class AdsRepositoryOutputAdapter {
+public class AdsRepositoryOutputAdapter implements FindingAdByIdOutputPort, FindingAdByAdvertiserOutputPort, StoringAdOutputPort {
+
+    private final AdsDbRepository adsDbRepository;
+    private final AdsPersistenceMapper adsPersistenceMapper;
+
+    public AdsRepositoryOutputAdapter(AdsDbRepository adsDbRepository, AdsPersistenceMapper adsPersistenceMapper) {
+        this.adsDbRepository = adsDbRepository;
+        this.adsPersistenceMapper = adsPersistenceMapper;
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdsDomainEntity> findAdByAdvertiser(UUID advertiserId) {
+        return  adsDbRepository.findAllByAdvertiserId(advertiserId)
+                .stream()
+                .map(adsPersistenceMapper::toDomainEntity)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdsDomainEntity> findingAdsById(UUID id) {
+        return adsDbRepository.findById(id)
+                .stream()
+                .map(adsPersistenceMapper::toDomainEntity)
+                .toList();
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AdsDomainEntity save(AdsDomainEntity entity) {
+        AdsDbEntity adsDbEntity = adsDbRepository.save(adsPersistenceMapper.toDbEntity(entity));
+        return adsPersistenceMapper.toDomainEntity(adsDbEntity);
+    }
 }
