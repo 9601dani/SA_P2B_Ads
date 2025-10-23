@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @PersistenceAdapter
@@ -25,14 +26,22 @@ public class AdsRepositoryOutputAdapter implements FindingAdByIdOutputPort, Find
         this.adsPersistenceMapper = adsPersistenceMapper;
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AdsDomainEntity save(AdsDomainEntity entity) {
+        AdsDbEntity adsDbEntity = adsDbRepository.save(adsPersistenceMapper.toDbEntity(entity));
+        return adsPersistenceMapper.toDomainEntity(adsDbEntity);
+    }
 
     @Override
     @Transactional(readOnly = true)
-    public List<AdsDomainEntity> findAdByAdvertiser(UUID advertiserId) {
-        return  adsDbRepository.findAllByAdvertiserId(advertiserId)
-                .stream()
-                .map(adsPersistenceMapper::toDomainEntity)
-                .toList();
+    public Optional<List<AdsDomainEntity>> findAdByAdvertiser(UUID advertiserId) {
+        return Optional.of(
+                adsDbRepository.findAllByAdvertiserId(advertiserId)
+                        .stream()
+                        .map(adsPersistenceMapper::toDomainEntity)
+                        .toList()
+        );
     }
 
     @Override
@@ -42,12 +51,5 @@ public class AdsRepositoryOutputAdapter implements FindingAdByIdOutputPort, Find
                 .stream()
                 .map(adsPersistenceMapper::toDomainEntity)
                 .toList();
-    }
-
-    @Override
-    @Transactional(propagation = Propagation.MANDATORY)
-    public AdsDomainEntity save(AdsDomainEntity entity) {
-        AdsDbEntity adsDbEntity = adsDbRepository.save(adsPersistenceMapper.toDbEntity(entity));
-        return adsPersistenceMapper.toDomainEntity(adsDbEntity);
     }
 }
