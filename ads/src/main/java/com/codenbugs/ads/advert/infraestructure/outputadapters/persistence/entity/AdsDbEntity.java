@@ -5,7 +5,9 @@ import com.codenbugs.ads.advert.domain.enums.AdsTargetType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -32,15 +34,15 @@ public class AdsDbEntity {
     @NonNull
     @Column(name = "advertiser_id", nullable = false)
     private UUID advertiserId;
-    
+
     @NonNull
-    @Enumerated(EnumType.STRING)
-    @Column(name = "ad_type", nullable = false)
+    @Column(name = "ad_type", nullable = false, columnDefinition = "ad.ad_type_enum")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private AdsTargetType adType;
 
     @NonNull
-    @Enumerated(EnumType.STRING)
-    @Column(name = "ad_status", nullable = false)
+    @Column(name = "ad_status", nullable = false, columnDefinition = "ad.ad_status_enum")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private AdsStatus adStatus;
 
     @NonNull

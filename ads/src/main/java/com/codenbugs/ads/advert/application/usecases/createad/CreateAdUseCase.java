@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 @UseCase
 public class CreateAdUseCase implements CreateAdInputPort {
@@ -33,25 +32,22 @@ public class CreateAdUseCase implements CreateAdInputPort {
     public AdsDomainEntity create(CreateAdDto createAdDto) {
         AdsDomainEntity newAd = createAdDto.toDomain();
 
-        AdsDomainEntity savedAd = storingAdOutputPort.save(newAd);
-
-        ChargePeriodAdDbEntity charge = chargePeriodDbRepository.findByAdType(
+        /*ChargePeriodAdDbEntity charge = chargePeriodDbRepository.findByAdType(
                 adsPersistenceMapper.toDbEntity(savedAd).getAdType()
-        );
+        );*/
 
-        BigDecimal cost = charge.getCost();
+        // BigDecimal cost = charge.getCost();
 
-        AdChargeRequestEvent event = AdChargeRequestEvent.builder()
-                .eventId(UUID.randomUUID())
+        /*AdChargeRequestEvent event = AdChargeRequestEvent.builder()
                 .adId(savedAd.getId())
                 .advertiserId(savedAd.getAdvertiserId())
                 .cost(cost)
                 .requestedAt(Instant.now())
-                .build();
+                .build();*/
 
         // como publicar el evento?
        // adEventPublisherOutputPort.publish(event);
 
-        return savedAd;
+        return storingAdOutputPort.save(newAd);
     }
 }

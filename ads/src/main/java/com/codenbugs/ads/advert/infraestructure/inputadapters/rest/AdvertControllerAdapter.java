@@ -19,6 +19,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.UUID;
+
 @Tag(name = "Ads", description = "Operaciones relacionadas con los anuncios")
 @RestController
 @RequestMapping("v1/ads")
@@ -37,8 +40,9 @@ public class AdvertControllerAdapter {
         this.findingAdByIdInputPort = findingAdByIdInputPort;
     }
 
+
     @GetMapping
-    public ResponseEntity<String> getAllAds() {
+    public ResponseEntity<String> getAllAdsActive() {
         return ResponseEntity.ok("Listado de anuncios");
     }
 
@@ -61,4 +65,45 @@ public class AdvertControllerAdapter {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @Operation(
+            summary = "Busca el anuncio",
+            description = "Devuelve el anuncio si existe."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Anuncio encontrado"),
+            @ApiResponse(responseCode = "404", description = "Anuncio no encontrado")
+    })
+    @GetMapping("/{id}")
+    @Transactional
+    public ResponseEntity<List<AdsCreatedResponse>> getAdvertById(@PathVariable String id) {
+        List<AdsDomainEntity> ads = findingAdByIdInputPort.findAdById(UUID.fromString(id));
+
+        List<AdsCreatedResponse> response = ads.stream()
+                .map(AdsCreatedResponse::fromDomain)
+                .toList();
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @Operation(
+            summary = "Busca el anuncio / anuncios por anunciante",
+            description = "Devuelve el anuncio si existe."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Anuncios encontrados"),
+            @ApiResponse(responseCode = "404", description = "Anuncios no encontrados")
+    })
+    @GetMapping("/advertiser/{id}")
+    @Transactional
+    public ResponseEntity<List<AdsCreatedResponse>> getAdvertByAdvertiserId(@PathVariable String id) {
+        List<AdsDomainEntity> ads = findingAdByAdvertiserInputPort.findAdByAdvertiser(UUID.fromString(id));
+
+        List<AdsCreatedResponse> response = ads.stream()
+                .map(AdsCreatedResponse::fromDomain)
+                .toList();
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
 }
