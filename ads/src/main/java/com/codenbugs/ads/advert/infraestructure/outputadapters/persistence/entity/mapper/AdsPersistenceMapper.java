@@ -17,6 +17,7 @@ public class AdsPersistenceMapper {
         adsDbEntity.setContent(adsDomainEntity.getContent());
         adsDbEntity.setImageUrl(adsDomainEntity.getImageUrl());
         adsDbEntity.setVideoUrl(adsDomainEntity.getVideoUrl());
+        adsDbEntity.setTotalCost(adsDomainEntity.getTotalCost());
         adsDbEntity.setStartDate(adsDomainEntity.getStartDate());
         adsDbEntity.setEndDate(adsDomainEntity.getEndDate());
 
@@ -34,6 +35,7 @@ public class AdsPersistenceMapper {
                 adsDbEntity.getContent(),
                 adsDbEntity.getImageUrl(),
                 adsDbEntity.getVideoUrl(),
+                adsDbEntity.getTotalCost(),
                 adsDbEntity.getStartDate(),
                 adsDbEntity.getEndDate()
         );

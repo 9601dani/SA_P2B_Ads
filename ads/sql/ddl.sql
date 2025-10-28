@@ -32,6 +32,7 @@ CREATE TYPE ad.ad_status_enum AS ENUM (
    content TEXT NOT NULL,
    image_url VARCHAR(255),
    video_url VARCHAR(255),
+   total_cost DECIMAL(10,2) NOT NULL,
    start_date TIMESTAMP NOT NULL,
    end_date TIMESTAMP NOT NULL,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

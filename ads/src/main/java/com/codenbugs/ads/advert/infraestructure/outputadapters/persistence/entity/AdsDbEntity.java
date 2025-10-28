@@ -9,6 +9,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -54,6 +55,10 @@ public class AdsDbEntity {
 
     @Column(name = "video_url", length = 255)
     private String videoUrl;
+
+    @NonNull
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalCost;
 
     @NonNull
     @Column(name = "start_date", nullable = false)

@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -19,10 +20,11 @@ public class CreateAdDto {
     private String content;
     private String imageUrl;
     private String videoUrl;
+    private BigDecimal totalCost;
     private Instant startDate;
     private Instant endDate;
 
     public AdsDomainEntity toDomain(){
-        return new AdsDomainEntity(advertiserId, targetType, AdsStatus.PENDING_PAYMENT, content, imageUrl, videoUrl, startDate, endDate);
+        return new AdsDomainEntity(advertiserId, targetType, AdsStatus.PENDING_PAYMENT, content, imageUrl, videoUrl, totalCost, startDate, endDate);
     }
 }

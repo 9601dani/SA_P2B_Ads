@@ -3,28 +3,44 @@ package com.codenbugs.ads.advert.application.usecases.createad;
 import com.codenbugs.ads.advert.application.inputports.CreateAdInputPort;
 import com.codenbugs.ads.advert.application.outputports.persistence.StoringAdOutputPort;
 import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
+import com.codenbugs.ads.advert.domain.enums.AdsTargetType;
 import com.codenbugs.ads.advert.domain.events.AdChargeRequestEvent;
 import com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.entity.mapper.AdsPersistenceMapper;
+import com.codenbugs.ads.chargeperiod.application.ports.input.FindingAllChargeperiodInPort;
+import com.codenbugs.ads.chargeperiod.application.ports.input.FindingTextChargeperiodInPort;
+import com.codenbugs.ads.chargeperiod.application.ports.input.FindingVideoChargeperiodInPort;
+import com.codenbugs.ads.chargeperiod.domain.ChargePeriodDomainEntity;
 import com.codenbugs.ads.chargeperiod.infraestructure.outputadapters.persistence.entity.ChargePeriodAdDbEntity;
 import com.codenbugs.ads.chargeperiod.infraestructure.outputadapters.persistence.repository.ChargePeriodDbRepository;
 import com.codenbugs.ads.common.application.annotations.UseCase;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+
 
 @UseCase
 public class CreateAdUseCase implements CreateAdInputPort {
     private final StoringAdOutputPort storingAdOutputPort;
     private final AdsPersistenceMapper adsPersistenceMapper;
     private final ChargePeriodDbRepository chargePeriodDbRepository;
+    private final FindingAllChargeperiodInPort findingTextImageChargeperiodInPort;
+    private final FindingTextChargeperiodInPort findingTextChargeperiodInPort;
+    private final FindingVideoChargeperiodInPort findingVideoChargeperiodInPort;
+
 
     @Autowired
     public CreateAdUseCase(StoringAdOutputPort storingAdOutputPort, AdsPersistenceMapper adsPersistenceMapper,
-                           ChargePeriodDbRepository chargePeriodDbRepository) {
+                           ChargePeriodDbRepository chargePeriodDbRepository, FindingAllChargeperiodInPort findingTextImageChargeperiodInPort,
+                           FindingTextChargeperiodInPort findingTextChargeperiodInPort, FindingVideoChargeperiodInPort findingVideoChargeperiodInPort) {
         this.storingAdOutputPort = storingAdOutputPort;
         this.adsPersistenceMapper = adsPersistenceMapper;
         this.chargePeriodDbRepository = chargePeriodDbRepository;
+        this.findingTextImageChargeperiodInPort = findingTextImageChargeperiodInPort;
+        this.findingTextChargeperiodInPort = findingTextChargeperiodInPort;
+        this.findingVideoChargeperiodInPort = findingVideoChargeperiodInPort;
     }
 
 
@@ -32,21 +48,30 @@ public class CreateAdUseCase implements CreateAdInputPort {
     public AdsDomainEntity create(CreateAdDto createAdDto) {
         AdsDomainEntity newAd = createAdDto.toDomain();
 
-        /*ChargePeriodAdDbEntity charge = chargePeriodDbRepository.findByAdType(
-                adsPersistenceMapper.toDbEntity(savedAd).getAdType()
-        );*/
+        ChargePeriodDomainEntity chargePeriod;
+        switch (newAd.getAdType()) {
+            case TEXT -> {
+                chargePeriod = findingTextChargeperiodInPort.findingChargePeriod();
+            }
+            case VIDEO -> {
+                chargePeriod = findingVideoChargeperiodInPort.findingChargePeriod();
+            }
+            case TEXT_IMAGE -> {
+                chargePeriod = findingTextImageChargeperiodInPort.findingChargePeriod();
+            }
+            default -> throw new IllegalArgumentException("Tipo de anuncio no soportado: " + newAd.getAdType());
+        }
 
-        // BigDecimal cost = charge.getCost();
+        LocalDate startDate = newAd.getStartDate().atZone(ZoneOffset.UTC).toLocalDate();
+        LocalDate endDate = newAd.getEndDate().atZone(ZoneOffset.UTC).toLocalDate();
 
-        /*AdChargeRequestEvent event = AdChargeRequestEvent.builder()
-                .adId(savedAd.getId())
-                .advertiserId(savedAd.getAdvertiserId())
-                .cost(cost)
-                .requestedAt(Instant.now())
-                .build();*/
+        long days = ChronoUnit.DAYS.between(startDate, endDate);
 
-        // como publicar el evento?
-       // adEventPublisherOutputPort.publish(event);
+        BigDecimal costPerDay = chargePeriod.getCost();
+        BigDecimal totalCost = costPerDay.multiply(BigDecimal.valueOf(days));
+
+
+        newAd.setTotalCost(totalCost);
 
         return storingAdOutputPort.save(newAd);
     }
