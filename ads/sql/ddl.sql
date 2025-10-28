@@ -37,3 +37,15 @@ CREATE TYPE ad.ad_status_enum AS ENUM (
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    updated_at TIMESTAMP
  );
+
+CREATE TABLE ad.ad_block(
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    cinema_id UUID NOT NULL,
+    ad_status ad.ad_status_enum NOT NULL,
+    duration_days INTEGER NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    price_paid DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP
+);
