@@ -12,7 +12,20 @@ import java.util.UUID;
 public class ChargePeriodDomainEntity {
 
     private UUID id;
-    private AdsTargetType targetType;
-    private Integer durationDays;
-    private BigDecimal cost;
+    private final AdsTargetType targetType;
+    private final Integer durationDays;
+    private final BigDecimal cost;
+
+    public ChargePeriodDomainEntity(AdsTargetType targetType, Integer durationDays, BigDecimal cost) {
+        this.targetType = targetType;
+        this.durationDays = durationDays;
+        this.cost = cost;
+    }
+
+    public ChargePeriodDomainEntity(UUID id, AdsTargetType targetType, Integer durationDays, BigDecimal cost) {
+        this.id = id;
+        this.targetType = targetType;
+        this.durationDays = durationDays;
+        this.cost = cost;
+    }
 }
