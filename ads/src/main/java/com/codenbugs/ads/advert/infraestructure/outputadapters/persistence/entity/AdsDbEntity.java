@@ -57,7 +57,7 @@ public class AdsDbEntity {
     private String videoUrl;
 
     @NonNull
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(name= "total_cost",nullable = false, precision = 10, scale = 2)
     private BigDecimal totalCost;
 
     @NonNull

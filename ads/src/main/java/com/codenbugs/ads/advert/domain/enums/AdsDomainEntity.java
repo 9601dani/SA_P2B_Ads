@@ -16,7 +16,7 @@ public class AdsDomainEntity {
     private UUID id;
     private final UUID advertiserId;
     private final AdsTargetType adType;
-    private final AdsStatus status;
+    private AdsStatus status;
     private final String content;
     private final String imageUrl;
     private final String videoUrl;

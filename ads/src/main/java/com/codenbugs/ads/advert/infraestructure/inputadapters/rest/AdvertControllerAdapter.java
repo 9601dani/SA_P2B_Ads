@@ -1,6 +1,7 @@
 package com.codenbugs.ads.advert.infraestructure.inputadapters.rest;
 
 import com.codenbugs.ads.advert.application.inputports.CreateAdInputPort;
+import com.codenbugs.ads.advert.application.inputports.DisactiveInputPort;
 import com.codenbugs.ads.advert.application.inputports.FindingAdByAdvertiserInputPort;
 import com.codenbugs.ads.advert.application.inputports.FindingAdByIdInputPort;
 import com.codenbugs.ads.advert.application.usecases.createad.CreateAdDto;
@@ -32,12 +33,15 @@ public class AdvertControllerAdapter {
     private final CreateAdInputPort createAdInputPort;
     private final FindingAdByIdInputPort findingAdByIdInputPort;
     private final FindingAdByAdvertiserInputPort findingAdByAdvertiserInputPort;
+    private final DisactiveInputPort disactiveInputPort;
 
     @Autowired
-    public AdvertControllerAdapter(CreateAdInputPort createAdInputPort,FindingAdByAdvertiserInputPort findingAdByAdvertiserInputPort,FindingAdByIdInputPort findingAdByIdInputPort) {
+    public AdvertControllerAdapter(CreateAdInputPort createAdInputPort,FindingAdByAdvertiserInputPort findingAdByAdvertiserInputPort,FindingAdByIdInputPort findingAdByIdInputPort,
+                                   DisactiveInputPort disactiveInputPort) {
         this.createAdInputPort = createAdInputPort;
         this.findingAdByAdvertiserInputPort = findingAdByAdvertiserInputPort;
         this.findingAdByIdInputPort = findingAdByIdInputPort;
+        this.disactiveInputPort = disactiveInputPort;
     }
 
 
@@ -104,6 +108,22 @@ public class AdvertControllerAdapter {
                 .toList();
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @Operation(
+            summary = "Cambia el estado a expirado",
+            description = "Devuelve el anuncio si existe, y actualizado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Anuncio encontrado y actualizado"),
+            @ApiResponse(responseCode = "404", description = "Anuncio no encontrado")
+    })
+    @PutMapping("/expired/{id}")
+    @Transactional
+    public ResponseEntity<AdsCreatedResponse> expiredAd(@PathVariable String id) {
+        AdsDomainEntity ad = disactiveInputPort.disactiveAd(UUID.fromString(id));
+
+        return ResponseEntity.status(HttpStatus.OK).body(AdsCreatedResponse.fromDomain(ad));
     }
 
 }

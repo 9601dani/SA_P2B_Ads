@@ -3,14 +3,11 @@ package com.codenbugs.ads.advert.application.usecases.createad;
 import com.codenbugs.ads.advert.application.inputports.CreateAdInputPort;
 import com.codenbugs.ads.advert.application.outputports.persistence.StoringAdOutputPort;
 import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
-import com.codenbugs.ads.advert.domain.enums.AdsTargetType;
-import com.codenbugs.ads.advert.domain.events.AdChargeRequestEvent;
 import com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.entity.mapper.AdsPersistenceMapper;
 import com.codenbugs.ads.chargeperiod.application.ports.input.FindingAllChargeperiodInPort;
 import com.codenbugs.ads.chargeperiod.application.ports.input.FindingTextChargeperiodInPort;
 import com.codenbugs.ads.chargeperiod.application.ports.input.FindingVideoChargeperiodInPort;
 import com.codenbugs.ads.chargeperiod.domain.ChargePeriodDomainEntity;
-import com.codenbugs.ads.chargeperiod.infraestructure.outputadapters.persistence.entity.ChargePeriodAdDbEntity;
 import com.codenbugs.ads.chargeperiod.infraestructure.outputadapters.persistence.repository.ChargePeriodDbRepository;
 import com.codenbugs.ads.common.application.annotations.UseCase;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,8 +66,6 @@ public class CreateAdUseCase implements CreateAdInputPort {
 
         BigDecimal costPerDay = chargePeriod.getCost();
         BigDecimal totalCost = costPerDay.multiply(BigDecimal.valueOf(days));
-
-
         newAd.setTotalCost(totalCost);
 
         return storingAdOutputPort.save(newAd);

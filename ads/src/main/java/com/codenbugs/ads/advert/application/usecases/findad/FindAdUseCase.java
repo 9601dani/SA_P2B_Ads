@@ -4,7 +4,6 @@ import com.codenbugs.ads.advert.application.inputports.FindingAdByIdInputPort;
 import com.codenbugs.ads.advert.application.outputports.persistence.FindingAdByIdOutputPort;
 import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
 import com.codenbugs.ads.common.application.annotations.UseCase;
-import com.codenbugs.ads.common.application.exception.EntityNotFount;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;

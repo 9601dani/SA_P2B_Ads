@@ -5,6 +5,7 @@ import com.codenbugs.ads.advert.domain.enums.AdsStatus;
 import com.codenbugs.ads.advert.domain.enums.AdsTargetType;
 import lombok.Value;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -15,8 +16,10 @@ public class AdsCreatedResponse {
     UUID advertisementId;
     AdsTargetType adType;
     AdsStatus status;
+    String content;
     String imageUrl;
     String videoUrl;
+    BigDecimal totalCost;
     Instant startDate;
     Instant endDate;
 
@@ -26,8 +29,10 @@ public class AdsCreatedResponse {
                 newAd.getAdvertiserId(),
                 newAd.getAdType(),
                 newAd.getStatus(),
+                newAd.getContent(),
                 newAd.getImageUrl(),
                 newAd.getVideoUrl(),
+                newAd.getTotalCost(),
                 newAd.getStartDate(),
                 newAd.getEndDate()
         );
