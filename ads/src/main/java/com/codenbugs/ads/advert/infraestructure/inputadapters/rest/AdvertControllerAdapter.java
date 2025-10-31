@@ -5,6 +5,7 @@ import com.codenbugs.ads.advert.application.usecases.createad.CreateAdDto;
 import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
 import com.codenbugs.ads.advert.infraestructure.inputadapters.rest.dto.AdsCreateRequest;
 import com.codenbugs.ads.advert.infraestructure.inputadapters.rest.dto.AdsCreatedResponse;
+import com.codenbugs.ads.advert.infraestructure.inputadapters.rest.dto.RetryPaymentRequest;
 import com.codenbugs.ads.common.infrastructure.annotation.WebAdapter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -33,16 +34,18 @@ public class AdvertControllerAdapter {
     private final DisactiveInputPort disactiveInputPort;
     private final FindAllInputPort findAllInputPort;
     private final FindAllActiveInputPort findAllActiveInputPort;
+    private final RetryPaymentInputPort retryPaymentInputPort;
 
     @Autowired
     public AdvertControllerAdapter(CreateAdInputPort createAdInputPort,FindingAdByAdvertiserInputPort findingAdByAdvertiserInputPort,FindingAdByIdInputPort findingAdByIdInputPort,
-                                   DisactiveInputPort disactiveInputPort, FindAllInputPort findAllInputPort, FindAllActiveInputPort findAllActiveInputPort) {
+                                   DisactiveInputPort disactiveInputPort, FindAllInputPort findAllInputPort, FindAllActiveInputPort findAllActiveInputPort, RetryPaymentInputPort retryPaymentInputPort) {
         this.createAdInputPort = createAdInputPort;
         this.findingAdByAdvertiserInputPort = findingAdByAdvertiserInputPort;
         this.findingAdByIdInputPort = findingAdByIdInputPort;
         this.disactiveInputPort = disactiveInputPort;
         this.findAllInputPort = findAllInputPort;
         this.findAllActiveInputPort = findAllActiveInputPort;
+        this.retryPaymentInputPort = retryPaymentInputPort;
     }
 
 
@@ -158,6 +161,23 @@ public class AdvertControllerAdapter {
         List<AdsCreatedResponse> response = ads.stream()
                 .map(AdsCreatedResponse::fromDomain)
                 .toList();
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PutMapping("/{id}/retry-payment")
+    @Transactional
+    public ResponseEntity<AdsCreatedResponse> retryPayment(
+            @PathVariable String id,
+            @RequestBody
+            RetryPaymentRequest request) {
+
+        AdsDomainEntity ad = retryPaymentInputPort.retryPayment(
+                UUID.fromString(id),
+                request.getWalletId()
+        );
+
+        AdsCreatedResponse response = AdsCreatedResponse.fromDomain(ad);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

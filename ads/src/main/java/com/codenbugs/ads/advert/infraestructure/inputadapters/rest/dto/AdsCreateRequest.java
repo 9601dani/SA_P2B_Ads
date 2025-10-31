@@ -25,6 +25,8 @@ public class AdsCreateRequest {
     private Instant startDate;
     @NotBlank
     private Instant endDate;
+    @NotBlank
+    private UUID walletId;
 
     public CreateAdDto toDomain() {
         return new CreateAdDto(
@@ -35,7 +37,8 @@ public class AdsCreateRequest {
                 videoUrl,
                 BigDecimal.ZERO,
                 startDate,
-                endDate
+                endDate,
+                walletId
         );
     }
 }

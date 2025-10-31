@@ -26,7 +26,6 @@ public class AdsPersistenceMapper {
 
     public AdsDomainEntity toDomainEntity(AdsDbEntity adsDbEntity) {
         if(adsDbEntity == null) { return null; }
-        System.out.println(">>> Mapper: totalCost en DB = " + adsDbEntity.getTotalCost());
 
         return new AdsDomainEntity(
                 adsDbEntity.getId(),

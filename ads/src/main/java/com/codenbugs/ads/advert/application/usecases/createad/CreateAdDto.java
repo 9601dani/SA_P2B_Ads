@@ -23,8 +23,9 @@ public class CreateAdDto {
     private BigDecimal totalCost;
     private Instant startDate;
     private Instant endDate;
+    private UUID walletId;
 
     public AdsDomainEntity toDomain(){
-        return new AdsDomainEntity(advertiserId, targetType, AdsStatus.PENDING_PAYMENT, content, imageUrl, videoUrl, totalCost, startDate, endDate);
+        return new AdsDomainEntity(advertiserId, targetType, AdsStatus.PENDING_PAYMENT, content, imageUrl, videoUrl, totalCost, startDate, endDate, walletId);
     }
 }

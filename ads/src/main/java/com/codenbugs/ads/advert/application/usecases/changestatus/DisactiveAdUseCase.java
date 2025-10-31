@@ -30,7 +30,7 @@ public class DisactiveAdUseCase implements DisactiveInputPort {
             throw new EntityNotFount("No se encontro el anuncio");
         }
 
-        AdsDomainEntity adToDisactive = ad.get(0);
+        AdsDomainEntity adToDisactive = ad.getFirst();
         adToDisactive.setStatus(AdsStatus.EXPIRED);
 
         return this.storingAdOutputPort.save(adToDisactive);
