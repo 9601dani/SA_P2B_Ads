@@ -2,6 +2,8 @@ package com.codenbugs.ads.adblock.application.ports.output;
 
 import com.codenbugs.ads.adblock.domain.AdBlockDomainEntity;
 
+import java.util.UUID;
+
 public interface StoringAdBlockOutputPort {
-    void save(AdBlockDomainEntity adBlockDomainEntity);
+    UUID save(AdBlockDomainEntity adBlockDomainEntity);
 }

@@ -12,6 +12,7 @@ import java.util.UUID;
 public class UpdateStateCaseDto {
     UUID id;
     String state;
+    UUID walletId;
 
     public AdsStatus convertTargetType() {
         try {

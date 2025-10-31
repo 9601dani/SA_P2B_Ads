@@ -2,6 +2,7 @@ package com.codenbugs.ads.adblock.application.usecase.update;
 
 import com.codenbugs.ads.adblock.application.ports.input.UpdatingStateByIdInputPort;
 import com.codenbugs.ads.adblock.application.ports.output.FindingAdBlockById;
+import com.codenbugs.ads.adblock.application.ports.output.PayBlockAdEventPort;
 import com.codenbugs.ads.adblock.application.ports.output.UpdatingStateByIdOutputPort;
 import com.codenbugs.ads.adblock.domain.AdBlockDomainEntity;
 import com.codenbugs.ads.advert.domain.enums.AdsStatus;
@@ -17,9 +18,11 @@ public class UpdatingStateByIdUseCase implements UpdatingStateByIdInputPort {
 
     private final UpdatingStateByIdOutputPort updatingStateByIdOutputPort;
     private final FindingAdBlockById findingAdBlockById;
+    private final PayBlockAdEventPort payBlockAdEventPort;
+
 
     @Override
-    public void updateStateById(UpdateStateCaseDto dto) {
+    public void updateStateById(UpdateStateCaseDto dto, boolean createEventPayment) {
         AdBlockDomainEntity adBlock = findingAdBlockById.findById(dto.getId())
                 .orElseThrow(() -> new  EntityNotFount("block no encontrado para actualizar su estado."));
 
@@ -27,13 +30,14 @@ public class UpdatingStateByIdUseCase implements UpdatingStateByIdInputPort {
 
         if (adBlock.getAdStatus() == newStatus) {
             return;
-//            throw new BadRequestException("El estado del bloque ya es el mismo que se intenta actualizar.");
         }
 
+        if (newStatus == AdsStatus.ACTIVE && createEventPayment) {
+            adBlock.setWalletId(dto.getWalletId());
+            payBlockAdEventPort.payBlockAdEvent(adBlock, dto.getId());
+            return;
+        }
         updatingStateByIdOutputPort.updateStateById(dto.getId(), newStatus);
 
-        if (newStatus == AdsStatus.ACTIVE) {
-            //TODO: enviar evento para realizar el cobro
-        }
     }
 }

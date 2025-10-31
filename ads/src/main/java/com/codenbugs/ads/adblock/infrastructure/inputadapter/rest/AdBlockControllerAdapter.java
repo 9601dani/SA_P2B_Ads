@@ -39,14 +39,14 @@ public class AdBlockControllerAdapter {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PutMapping("/state/update")
+    @PutMapping("/state/{id}")
     @Transactional
-    public ResponseEntity<Void> updateStateById(@RequestBody @Valid UpdateStateCaseDto updateStateCaseDto){
-        updatingStateByIdInputPort.updateStateById(updateStateCaseDto);
+    public ResponseEntity<Void> updateStateById(@RequestBody @Valid UpdateStateCaseDto updateStateCaseDto, @PathVariable UUID id) {
+        updatingStateByIdInputPort.updateStateById(updateStateCaseDto, true);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @GetMapping("/top-active/{cinemaId}")
+    @GetMapping("/top-active/cinema/{cinemaId}")
     public ResponseEntity<AdBlockResponseDto> findAdBlockTopActiveByCinemaId(@PathVariable UUID cinemaId){
         AdBlockDomainEntity adBlockContent = findAdBlockTopActiveByCinemaIdInputPort.findTopByCinemaId(cinemaId);
         return ResponseEntity.ok(adBlockRestMapper.toResponse(adBlockContent));

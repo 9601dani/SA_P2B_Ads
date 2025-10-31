@@ -12,10 +12,11 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CreateAdBlockCaseDto {
     UUID cinemaId;
+    UUID walletId;
     LocalDate startDate;
     LocalDate endDate;
 
     public AdBlockDomainEntity toDomain() {
-        return new AdBlockDomainEntity(cinemaId, AdsStatus.ACTIVE, startDate, endDate);
+        return new AdBlockDomainEntity(cinemaId, walletId, AdsStatus.PENDING_PAYMENT, startDate, endDate);
     }
 }

@@ -12,9 +12,11 @@ public record UpdateStateRequestDto(
         @NotNull
         UUID id,
         @NotBlank
-        String state
+        String state,
+        @NotNull
+        UUID walletId
 ) {
     public UpdateStateCaseDto toCase(){
-        return new  UpdateStateCaseDto(id, state);
+        return new  UpdateStateCaseDto(id, state, walletId);
     }
 }

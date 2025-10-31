@@ -26,10 +26,10 @@ public interface AdBlockDBRepository extends JpaRepository<AdBlockDBEntity, UUID
     boolean existsByDateRangeAndRoomId(
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
-            @Param("cinemaId") UUID roomId
+            @Param("cinemaId") UUID cinemaId
     );
 
-    Optional<AdBlockDBEntity> findTopByCinemaIdAndAdStatusOrderByCreatedAtDesc(UUID cinemaId, AdsStatus adStatus);
+    Optional<AdBlockDBEntity> findTopByCinemaIdAndAdStatusOrderByCreatedAtAsc(UUID cinemaId, AdsStatus adStatus);
 
     List<AdBlockDBEntity> findAllByCinemaId(UUID cinemaId);
 

@@ -25,9 +25,10 @@ public class AdBlockRepositoryAdapter implements StoringAdBlockOutputPort, Findi
 
     @Override
     @Transactional
-    public void save(AdBlockDomainEntity adBlockDomainEntity) {
+    public UUID save(AdBlockDomainEntity adBlockDomainEntity) {
         AdBlockDBEntity dbEntity = adBlockPersistenceMapper.toDB(adBlockDomainEntity);
-        adBlockDBRepository.save(dbEntity);
+        var adBlock = adBlockDBRepository.save(dbEntity);
+        return adBlock.getId();
     }
 
     @Override
@@ -37,7 +38,7 @@ public class AdBlockRepositoryAdapter implements StoringAdBlockOutputPort, Findi
 
     @Override
     public Optional<AdBlockDomainEntity> findTopByCinemaId(UUID cinemaId) {
-        return adBlockDBRepository.findTopByCinemaIdAndAdStatusOrderByCreatedAtDesc(cinemaId, AdsStatus.ACTIVE)
+        return adBlockDBRepository.findTopByCinemaIdAndAdStatusOrderByCreatedAtAsc(cinemaId, AdsStatus.ACTIVE)
                 .map(adBlockPersistenceMapper::toDomain);
     }
 

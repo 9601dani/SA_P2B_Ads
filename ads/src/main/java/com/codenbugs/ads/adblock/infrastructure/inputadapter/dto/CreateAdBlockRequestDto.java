@@ -13,6 +13,9 @@ public record CreateAdBlockRequestDto(
         @NotNull
         UUID cinemaId,
 
+        @NotNull
+        UUID walletId,
+
         @NotBlank
         String startDate,
 
@@ -21,6 +24,6 @@ public record CreateAdBlockRequestDto(
 ) {
 
     public CreateAdBlockCaseDto toCaseDto(){
-        return new CreateAdBlockCaseDto(cinemaId, LocalDate.parse(startDate), LocalDate.parse(endDate));
+        return new CreateAdBlockCaseDto(cinemaId, walletId, LocalDate.parse(startDate), LocalDate.parse(endDate));
     }
 }

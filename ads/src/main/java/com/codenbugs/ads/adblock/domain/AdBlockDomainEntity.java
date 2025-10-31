@@ -4,6 +4,7 @@ import com.codenbugs.ads.advert.domain.enums.AdsStatus;
 import com.codenbugs.ads.common.application.annotations.DomainEntity;
 import com.codenbugs.ads.common.application.exception.InvalidPropertyEntityDomain;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,6 +20,8 @@ public class AdBlockDomainEntity {
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal pricePaid;
+    @Setter
+    private UUID walletId;
 
     public AdBlockDomainEntity(UUID id, UUID cinemaId, AdsStatus adStatus, Integer durationDays,
                                LocalDate startDate, LocalDate endDate, BigDecimal pricePaid) {
@@ -32,23 +35,26 @@ public class AdBlockDomainEntity {
     }
 
     // Constructor without id for creating new entities
-    public AdBlockDomainEntity(UUID cinemaId, AdsStatus adStatus,
+    public AdBlockDomainEntity(UUID cinemaId, UUID walletId, AdsStatus adStatus,
                                LocalDate startDate, LocalDate endDate) {
         this.cinemaId = cinemaId;
         this.adStatus = adStatus;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.walletId = walletId;
         this.validate();
         this.calculateDurationDays();
     }
 
-    public AdBlockDomainEntity(UUID cinemaId, AdsStatus adStatus,
-                               LocalDate startDate, LocalDate endDate, BigDecimal pricePaid) {
+    public AdBlockDomainEntity(UUID cinemaId, AdsStatus adStatus, Integer durationDays,
+                               LocalDate startDate, LocalDate endDate, BigDecimal pricePaid, UUID walletId) {
         this.cinemaId = cinemaId;
         this.adStatus = adStatus;
         this.startDate = startDate;
+        this.durationDays = durationDays;
         this.endDate = endDate;
         this.pricePaid = pricePaid;
+        this.walletId = walletId;
     }
 
     private void validate(){

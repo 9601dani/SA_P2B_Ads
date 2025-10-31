@@ -1,10 +1,10 @@
 package com.codenbugs.ads.adblock.application.usecase.created;
 
 import com.codenbugs.ads.adblock.application.ports.input.CreatingAdBlockInputPort;
-import com.codenbugs.ads.adblock.application.ports.output.FindingBlockRangeDateByCinemaIdOutputPort;
-import com.codenbugs.ads.adblock.application.ports.output.FindingGlobalCostBlockAdOutputPort;
-import com.codenbugs.ads.adblock.application.ports.output.StoringAdBlockOutputPort;
+import com.codenbugs.ads.adblock.application.ports.output.*;
+import com.codenbugs.ads.adblock.application.usecase.update.UpdateStateCaseDto;
 import com.codenbugs.ads.adblock.domain.AdBlockDomainEntity;
+import com.codenbugs.ads.advert.domain.enums.AdsStatus;
 import com.codenbugs.ads.common.application.annotations.UseCase;
 import com.codenbugs.ads.common.application.exception.EntityAlreadyExistsException;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @UseCase
 @Validated
@@ -21,6 +22,8 @@ public class CreateAdBlockUseCase implements CreatingAdBlockInputPort {
     private final StoringAdBlockOutputPort storingAdBlockOutputPort;
     private final FindingGlobalCostBlockAdOutputPort findingGlobalCostBlockAdOutputPort;
     private final FindingBlockRangeDateByCinemaIdOutputPort findingBlockRangeDateByCinemaIdOutputPort;
+    private final PayBlockAdEventPort payBlockAdEventPort;
+    private final UpdatingStateByIdOutputPort updatingStateByIdOutputPort;
 
     @Override
     @Transactional
@@ -39,12 +42,18 @@ public class CreateAdBlockUseCase implements CreatingAdBlockInputPort {
         AdBlockDomainEntity domainEntityWithPrice = new AdBlockDomainEntity(
                 domainEntity.getCinemaId(),
                 domainEntity.getAdStatus(),
+                domainEntity.getDurationDays(),
                 domainEntity.getStartDate(),
                 domainEntity.getEndDate(),
-                totalPrice
+                totalPrice,
+                domainEntity.getWalletId()
         );
 
-        storingAdBlockOutputPort.save(domainEntityWithPrice);
-        // TODO: enviar evento para registrar pago y descontar de la wallet
+        UUID idAdBlock =  storingAdBlockOutputPort.save(domainEntityWithPrice);
+        try {
+            payBlockAdEventPort.payBlockAdEvent(domainEntityWithPrice, idAdBlock);
+        } catch (Exception e) {
+            updatingStateByIdOutputPort.updateStateById(idAdBlock, AdsStatus.REJECTED);
+        }
     }
 }
