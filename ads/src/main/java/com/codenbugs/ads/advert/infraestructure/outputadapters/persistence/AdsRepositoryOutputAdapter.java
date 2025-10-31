@@ -1,9 +1,6 @@
 package com.codenbugs.ads.advert.infraestructure.outputadapters.persistence;
 
-import com.codenbugs.ads.advert.application.outputports.persistence.FindingAdByAdvertiserOutputPort;
-import com.codenbugs.ads.advert.application.outputports.persistence.FindingAdByIdOutputPort;
-import com.codenbugs.ads.advert.application.outputports.persistence.FindingAllActiveOutputPort;
-import com.codenbugs.ads.advert.application.outputports.persistence.StoringAdOutputPort;
+import com.codenbugs.ads.advert.application.outputports.persistence.*;
 import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
 import com.codenbugs.ads.advert.domain.enums.AdsStatus;
 import com.codenbugs.ads.advert.infraestructure.outputadapters.persistence.entity.AdsDbEntity;
@@ -19,7 +16,7 @@ import java.util.UUID;
 
 @PersistenceAdapter
 public class AdsRepositoryOutputAdapter implements FindingAdByIdOutputPort, FindingAdByAdvertiserOutputPort, StoringAdOutputPort,
-        FindingAllActiveOutputPort {
+        FindingAllActiveOutputPort, FindingAllOutputPort {
 
     private final AdsDbRepository adsDbRepository;
     private final AdsPersistenceMapper adsPersistenceMapper;
@@ -66,6 +63,14 @@ public class AdsRepositoryOutputAdapter implements FindingAdByIdOutputPort, Find
                 .stream()
                 .map(adsPersistenceMapper::toDomainEntity)
                 .filter(ad -> ad.getStatus() == AdsStatus.ACTIVE)
+                .toList();
+    }
+
+    @Override
+    public List<AdsDomainEntity> findAll() {
+        return adsDbRepository.findAll()
+                .stream()
+                .map(adsPersistenceMapper::toDomainEntity)
                 .toList();
     }
 }

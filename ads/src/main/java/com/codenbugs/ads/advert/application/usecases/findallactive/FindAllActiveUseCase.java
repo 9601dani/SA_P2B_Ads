@@ -9,11 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 
 @UseCase
-public class FindAllActive implements FindAllActiveInputPort {
+public class FindAllActiveUseCase implements FindAllActiveInputPort {
     private final FindingAllActiveOutputPort findingAllActiveOutputPort;
 
     @Autowired
-    public FindAllActive(FindingAllActiveOutputPort findingAllActiveOutputPort) {
+    public FindAllActiveUseCase(FindingAllActiveOutputPort findingAllActiveOutputPort) {
         this.findingAllActiveOutputPort = findingAllActiveOutputPort;
     }
 

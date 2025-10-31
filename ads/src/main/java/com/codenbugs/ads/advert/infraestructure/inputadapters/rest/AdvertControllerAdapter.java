@@ -1,9 +1,6 @@
 package com.codenbugs.ads.advert.infraestructure.inputadapters.rest;
 
-import com.codenbugs.ads.advert.application.inputports.CreateAdInputPort;
-import com.codenbugs.ads.advert.application.inputports.DisactiveInputPort;
-import com.codenbugs.ads.advert.application.inputports.FindingAdByAdvertiserInputPort;
-import com.codenbugs.ads.advert.application.inputports.FindingAdByIdInputPort;
+import com.codenbugs.ads.advert.application.inputports.*;
 import com.codenbugs.ads.advert.application.usecases.createad.CreateAdDto;
 import com.codenbugs.ads.advert.domain.enums.AdsDomainEntity;
 import com.codenbugs.ads.advert.infraestructure.inputadapters.rest.dto.AdsCreateRequest;
@@ -34,21 +31,20 @@ public class AdvertControllerAdapter {
     private final FindingAdByIdInputPort findingAdByIdInputPort;
     private final FindingAdByAdvertiserInputPort findingAdByAdvertiserInputPort;
     private final DisactiveInputPort disactiveInputPort;
+    private final FindAllInputPort findAllInputPort;
+    private final FindAllActiveInputPort findAllActiveInputPort;
 
     @Autowired
     public AdvertControllerAdapter(CreateAdInputPort createAdInputPort,FindingAdByAdvertiserInputPort findingAdByAdvertiserInputPort,FindingAdByIdInputPort findingAdByIdInputPort,
-                                   DisactiveInputPort disactiveInputPort) {
+                                   DisactiveInputPort disactiveInputPort, FindAllInputPort findAllInputPort, FindAllActiveInputPort findAllActiveInputPort) {
         this.createAdInputPort = createAdInputPort;
         this.findingAdByAdvertiserInputPort = findingAdByAdvertiserInputPort;
         this.findingAdByIdInputPort = findingAdByIdInputPort;
         this.disactiveInputPort = disactiveInputPort;
+        this.findAllInputPort = findAllInputPort;
+        this.findAllActiveInputPort = findAllActiveInputPort;
     }
 
-
-    @GetMapping
-    public ResponseEntity<String> getAllAdsActive() {
-        return ResponseEntity.ok("Listado de anuncios");
-    }
 
     @Operation(
             summary = "Registrar nuevo anuncio",
@@ -124,6 +120,46 @@ public class AdvertControllerAdapter {
         AdsDomainEntity ad = disactiveInputPort.disactiveAd(UUID.fromString(id));
 
         return ResponseEntity.status(HttpStatus.OK).body(AdsCreatedResponse.fromDomain(ad));
+    }
+
+    @Operation(
+            summary = "Obtener todos los anuncios",
+            description = "Devuelve los anuncios si existen."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Anuncios encontrados"),
+            @ApiResponse(responseCode = "404", description = "Anuncios no encontrados")
+    })
+    @GetMapping("")
+    @Transactional
+    public ResponseEntity<List<AdsCreatedResponse>> getAllAds() {
+        List<AdsDomainEntity> ads = findAllInputPort.findAll();
+
+        List<AdsCreatedResponse> response = ads.stream()
+                .map(AdsCreatedResponse::fromDomain)
+                .toList();
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @Operation(
+            summary = "Obtener todos los anuncios activos (para mostrar)",
+            description = "Devuelve los anuncios si existen."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Anuncios encontrados"),
+            @ApiResponse(responseCode = "404", description = "Anuncios no encontrados")
+    })
+    @GetMapping("/active")
+    @Transactional
+    public ResponseEntity<List<AdsCreatedResponse>> getAllAdsActive() {
+        List<AdsDomainEntity> ads = findAllActiveInputPort.findAllActive();
+
+        List<AdsCreatedResponse> response = ads.stream()
+                .map(AdsCreatedResponse::fromDomain)
+                .toList();
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
 }
