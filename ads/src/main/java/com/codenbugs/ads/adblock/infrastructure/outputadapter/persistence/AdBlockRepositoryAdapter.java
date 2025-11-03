@@ -6,6 +6,7 @@ import com.codenbugs.ads.adblock.infrastructure.outputadapter.persistence.entity
 import com.codenbugs.ads.adblock.infrastructure.outputadapter.persistence.mapper.AdBlockPersistenceMapper;
 import com.codenbugs.ads.adblock.infrastructure.outputadapter.persistence.repository.AdBlockDBRepository;
 import com.codenbugs.ads.advert.domain.enums.AdsStatus;
+import com.codenbugs.ads.common.application.exception.EntityNotFount;
 import com.codenbugs.ads.common.infrastructure.annotation.PersistenceAdapter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +53,7 @@ public class AdBlockRepositoryAdapter implements StoringAdBlockOutputPort, Findi
     @Override
     public void updateStateById(UUID id, AdsStatus status) {
         AdBlockDBEntity dbEntity = adBlockDBRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("AdBlock with id " + id + " not found"));
+                .orElseThrow(() -> new EntityNotFount("AdBlock with id " + id + " not found"));
         dbEntity.setAdStatus(status);
         adBlockDBRepository.save(dbEntity);
     }

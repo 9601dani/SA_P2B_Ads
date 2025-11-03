@@ -1,8 +1,6 @@
 package com.codenbugs.ads.adblock.infrastructure.outputadapter.event;
 
-import com.codenbugs.ads.adblock.application.ports.input.UpdatingStateByIdInputPort;
 import com.codenbugs.ads.adblock.application.ports.output.PayBlockAdEventPort;
-import com.codenbugs.ads.adblock.application.usecase.update.UpdateStateCaseDto;
 import com.codenbugs.ads.adblock.domain.AdBlockDomainEntity;
 import com.codenbugs.ads.common.infrastructure.exception.NotificationSendException;
 import jakarta.annotation.PostConstruct;

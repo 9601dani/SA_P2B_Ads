@@ -7,6 +7,7 @@ import com.codenbugs.ads.adblock.domain.AdBlockDomainEntity;
 import com.codenbugs.ads.advert.domain.enums.AdsStatus;
 import com.codenbugs.ads.common.application.annotations.UseCase;
 import com.codenbugs.ads.common.application.exception.EntityAlreadyExistsException;
+import com.codenbugs.ads.common.infrastructure.exception.BadRequestException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -54,6 +55,7 @@ public class CreateAdBlockUseCase implements CreatingAdBlockInputPort {
             payBlockAdEventPort.payBlockAdEvent(domainEntityWithPrice, idAdBlock);
         } catch (Exception e) {
             updatingStateByIdOutputPort.updateStateById(idAdBlock, AdsStatus.REJECTED);
+            throw new BadRequestException("Error al procesar el pago del bloqueo de publicidad: ");
         }
     }
 }
