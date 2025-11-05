@@ -58,10 +58,10 @@ public class AdBlockDomainEntity {
     }
 
     private void validate(){
-        LocalDate today = LocalDate.now();
-        if (startDate.isBefore(today)) {
-            throw new InvalidPropertyEntityDomain("La fecha de inicio no puede ser menor a la fecha actual.");
-        }
+//        LocalDate today = LocalDate.now();
+//        if (startDate.isBefore(today)) {
+//            throw new InvalidPropertyEntityDomain("La fecha de inicio no puede ser menor a la fecha actual.");
+//        }
 
         if (startDate.isAfter(endDate)) {
             throw new InvalidPropertyEntityDomain("La fecha de inicio no puede ser mayor que la fecha de finalización.");
