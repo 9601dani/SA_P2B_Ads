@@ -14,6 +14,32 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitConfig {
 
+    // === AD PAID CONFIGURATION ===
+    @Value("${rabbitmq.exchange.ad:ad.exchange}")
+    private String adExchange;
+
+    @Value("${rabbitmq.routing.ad_paid:ad.paid}")
+    private String adPaidRoutingKey;
+
+    @Value("${rabbitmq.queues.ad_paid_notify:ad.paid.queue}")
+    private String adPaidQueue;
+
+    @Bean
+    public TopicExchange adExchange() {
+        return new TopicExchange(adExchange, true, false);
+    }
+
+    @Bean
+    public Queue adPaidQueue() {
+        return new Queue(adPaidQueue, true);
+    }
+
+    @Bean
+    public Binding adPaidBinding(Queue adPaidQueue, TopicExchange adExchange) {
+        return BindingBuilder.bind(adPaidQueue)
+                .to(adExchange)
+                .with(adPaidRoutingKey);
+    }
 
     // === BLOCK AD ===
     @Value("${rabbitmq.exchange.blockAd:blockAd.exchange}")

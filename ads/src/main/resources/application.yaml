@@ -62,7 +62,7 @@ client:
 #Configuración para rabir
 rabbitmq:
   # Detalles del Exchange y las Routing Keys
-  # Eventos usados por usuario
+  # Eventos usados por usuario  exchange:
   exchange:
     blockAd: blockAd.exchange
     revBlockAd: revBlockAd.exchange
@@ -74,6 +74,7 @@ rabbitmq:
     revBlockAd_created: revBlockAd.created
     ad_created: ad.created
     revAd_created: revAd.created
+    ad_paid: ad.paid
 
   queues:
     revBlockAd_created_notify: revBlockAd.created.queue
